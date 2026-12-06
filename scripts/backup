@@ -1,0 +1,11 @@
+#!/bin/bash
+
+source /usr/share/yunohost/helpers
+source ../settings/scripts/_common.sh
+
+ynh_print_info "Declaring files to be backed up..."
+
+ynh_backup "$install_dir"
+ynh_backup "$nginx_inc_dir/bypass.map"
+
+ynh_print_info "Backup script completed for $app."

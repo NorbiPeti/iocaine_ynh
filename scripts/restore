@@ -1,0 +1,36 @@
+#!/bin/bash
+
+source /usr/share/yunohost/helpers
+source ../settings/scripts/_common.sh
+
+#=================================================
+ynh_script_progression "Restoring Iocaine..."
+
+install_iocaine
+
+ynh_restore "$install_dir"
+chown -R "$app:$app" "$install_dir"
+chmod -R o-rwx "$install_dir"
+
+mkdir -p "$nginx_inc_dir"
+ynh_restore "$nginx_inc_dir/bypass.map"
+
+#=================================================
+ynh_script_progression "Restoring system configurations..."
+
+yunohost service add "$app" --description="Iocaine is a defense mechanism against unwanted scrapers, sitting between upstream resources and the fronting reverse proxy."
+
+install_nginx_files
+
+#=================================================
+ynh_script_progression "Starting Iocaine..."
+
+ynh_systemctl --service="$app" --action=start
+
+#=================================================
+ynh_script_progression "Redirecting domains to Iocaine..."
+
+install_hook
+
+#=================================================
+ynh_script_progression "Restoration completed for $app"

@@ -1,0 +1,25 @@
+#!/bin/bash
+
+source /usr/share/yunohost/helpers
+source _common.sh
+
+#=================================================
+ynh_script_progression "Restoring the default nginx configuration..."
+
+remove_hook
+
+#=================================================
+ynh_script_progression "Removing Iocaine..."
+
+if yunohost service status "$app" >/dev/null 2>&1; then
+    ynh_systemctl --service="$app" --action=stop
+    yunohost service remove "$app"
+fi
+
+#=================================================
+ynh_script_progression "Removing system configurations..."
+
+remove_nginx_files
+
+#=================================================
+ynh_script_progression "Removal of $app completed"

@@ -1,0 +1,57 @@
+packaging_format = 2
+
+id = "iocaine"
+name = "Iocaine"
+description.en = "A powerful, programmable defense system that tries to stay out of the way, to protect backend services and poison crawlers, without interfering with normal use of the services."
+
+version = "3.6.0-1~ynh1"
+
+maintainers = [ ]
+
+[upstream]
+website = "https://iocaine.madhouse-project.org/"
+demo = "https://poison.madhouse-project.org/"
+admindoc = "https://iocaine.madhouse-project.org/documentation/3/"
+code = "https://git.madhouse-project.org/iocaine/iocaine"
+license = "MIT"
+
+[integration]
+yunohost = ">= 12.0.0"
+helpers_version = "2.1"
+architectures = "all"
+multi_instance = false
+ldap = "not_relevant"
+sso = "not_relevant"
+disk = "10M"
+ram.build = "10M"
+ram.runtime = "50M"
+
+[install]
+    [install.fail_mode]
+    ask.en = "What should happen if Iocaine is unavailable?"
+    type = "select"
+    choices.pass = "Serve the request unprotected"
+    choices.error = "Return a service unavailable error"
+    default = "pass"
+
+[resources]
+    [resources.sources]
+    [resources.sources.http]
+    url = "https://github.com/ledgetech/lua-resty-http/archive/refs/tags/v0.18.0.tar.gz"
+    sha256 = "d84e87bfea7bc1b91c52a27c9464d1412823ce748fd13d3885308f21166f946b"
+    autoupdate.strategy = "latest_github_tag"
+    [resources.sources.string]
+    url = "https://github.com/openresty/lua-resty-string/archive/refs/tags/v0.19.tar.gz"
+    sha256 = "8b3e17e8796f083228b89ddd013bcc688c7d15afcc721c70059fd4a8bf2355dc"
+    autoupdate.strategy = "latest_github_tag"
+
+    [resources.system_user]
+
+    [resources.install_dir]
+    dir = "/opt/__APP__"
+    group = "www-data:rx"
+
+    [resources.ports]
+    main.default = 42069
+
+    [resources.apt] # Iocaine is installed from a separate repository

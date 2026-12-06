@@ -1,0 +1,31 @@
+#!/bin/bash
+
+source /usr/share/yunohost/helpers
+source _common.sh
+
+ynh_app_setting_set_default --key=fail_mode --value=pass
+
+#=================================================
+ynh_script_progression "Upgrading Iocaine..."
+
+install_iocaine
+
+#=================================================
+ynh_script_progression "Updating system configurations..."
+
+yunohost service add "$app" --description="Iocaine is a defense mechanism against unwanted scrapers, sitting between upstream resources and the fronting reverse proxy."
+
+install_nginx_files
+
+#=================================================
+ynh_script_progression "Restarting Iocaine..."
+
+ynh_systemctl --service="$app" --action=restart
+
+#=================================================
+ynh_script_progression "Redirecting domains to Iocaine..."
+
+install_hook
+
+#=================================================
+ynh_script_progression "Upgrade of $app completed"

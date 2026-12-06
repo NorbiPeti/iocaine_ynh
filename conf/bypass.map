@@ -1,0 +1,8 @@
+# YunoHost portal, SSO and admin.
+"~^[^/]+/yunohost/(admin|api|sso|portalapi)(/|$)" 1;
+# Well-known endpoints (federation discovery, CalDAV/CardDAV redirects, ...).
+"~^[^/]+/\.well-known/" 1;
+
+# Examples:
+# "~^cloud\.example\.org/" 1;     # a whole domain
+# "~^[^/]+/_matrix/" 1;           # Matrix federation
