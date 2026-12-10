@@ -1,0 +1,57 @@
+# This hook takes the nginx domain configuration that YunoHost has generated and modifies it so everything goes through
+# Iocaine first. The result is treated as the expected configuration, so YunoHost will continue to update it. Does not
+# work with manually modified files.
+import subprocess
+import sys
+import os
+import re
+import yaml
+
+if len(sys.argv) < 5:
+    sys.exit(0)
+
+action = sys.argv[1]
+pending_dir = sys.argv[4]
+
+if action != "pre" or not len(pending_dir):
+    sys.exit(0)
+
+final_conf_dir = "/etc/nginx/conf.d"
+conf_dir=f"{os.path.dirname(pending_dir)}/nginx/{final_conf_dir}"
+if not os.path.exists(conf_dir):
+    sys.exit(0)
+
+# Make sure the necessary files exist and nginx can load
+if not os.path.exists(f"{final_conf_dir}/iocaine/server.inc") or not os.path.exists(f"{final_conf_dir}/iocaine.conf"):
+    sys.exit(0)
+
+result = subprocess.run(['yunohost', 'domain', 'list'], capture_output=True, text=True)
+if result.returncode != 0:
+    print(f"Error running yunohost command: {result.stderr}", file=sys.stderr)
+    sys.exit(0)
+
+data = yaml.safe_load(result.stdout)
+domains = data.get('domains', [])
+
+# Install the configuration to each server block
+for domain in domains:
+    # Read file at {conf_dir}/{domain}.conf
+    with open(f"{conf_dir}/{domain}.conf", "r") as file:
+        contents = file.read()
+        if "# Iocaine begin" in contents:
+            print('Already processed', file=sys.stderr)
+            continue
+        updated_contents = re.sub(
+            rf'^\s+(include {re.escape(f"/etc/nginx/conf.d/{domain}.d/*.conf")};)',
+            r"""
+    # Iocaine begin
+    include /etc/nginx/conf.d/iocaine/server.inc;
+    # Iocaine end
+    \1
+            """,
+            contents,
+            flags=re.MULTILINE
+        )
+
+    with open(f"{conf_dir}/{domain}.conf", "w") as file:
+        file.write(updated_contents)

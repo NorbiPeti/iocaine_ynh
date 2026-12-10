@@ -27,7 +27,7 @@ local res, err = httpc:request_uri("http://127.0.0.1:__PORT__", {
     headers = ngx.req.get_headers()
 })
 
-if res == null then
+if res == nil then
     ngx.log(ngx.WARN, "Iocaine error: ", err)
 end
 
@@ -57,7 +57,7 @@ local skip = {
     ["transfer-encoding"] = true,
 }
 ngx.status = res.status
-for name, value in pairs(res.get_headers()) do
+for name, value in pairs(res.headers) do
     if not skip[name:lower()] then
         ngx.header[name] = value
     end

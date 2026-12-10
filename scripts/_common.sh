@@ -4,20 +4,24 @@
 # PATHS
 #=================================================
 
-nginx_inc_dir="/etc/nginx/$app"
+nginx_inc_dir="/etc/nginx/conf.d/$app"
 nginx_http_conf="/etc/nginx/conf.d/$app.conf"
-# Hook that runs on each nginx config regen
+# This hook runs on each nginx conf regen. Can't use only the app name here because YunoHost removes hooks suffixed with
+# $app once the installation is finished.
 regen_hook_dir="/etc/yunohost/hooks.d/conf_regen"
-regen_hook="$regen_hook_dir/96-nginx_$app"
+regen_hook="$regen_hook_dir/95-nginx_${app}_redirect"
 
 #=================================================
 # INSTALL
 #=================================================
+
 install_iocaine() {
-  ynh_apt_install_dependencies_from_extra_repository \
-    --repo="deb https://git.madhouse-project.org/api/packages/iocaine/debian unstable main" \
-    --package="iocaine=$(ynh_app_upstream_version)" \
-    --key="https://git.madhouse-project.org/api/packages/iocaine/debian/repository.key"
+  # Install Iocaine
+  ynh_setup_source --dest_dir="$install_dir/bin"
+  chmod u+x "$install_dir/bin/iocaine"
+  mkdir -p "$install_dir/conf.d"
+  chown -R "$app:www-data" "$install_dir"
+  ynh_config_add_systemd
 
   # Install OpenResty HTTP module
   ynh_setup_source --dest_dir="/tmp/$app/packages/" --source_id=http --full_replace
@@ -62,7 +66,8 @@ remove_nginx_files() {
 install_hook() {
   mkdir -p $regen_hook_dir
   ynh_config_add --template="regen-hook.sh" --destination="$regen_hook"
-  chmod o+x "$regen_hook"
+  ynh_config_add --template="regen-hook.py" --destination="$install_dir/regen-hook.py"
+  chmod +x "$regen_hook"
   ynh_hide_warnings nginx -t
   yunohost tools regen-conf nginx
   ynh_systemctl --service=nginx --action=reload

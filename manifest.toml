@@ -1,3 +1,5 @@
+#:schema https://raw.githubusercontent.com/YunoHost/apps/main/schemas/manifest.v2.schema.json
+
 packaging_format = 2
 
 id = "iocaine"
@@ -36,6 +38,11 @@ ram.runtime = "50M"
 
 [resources]
     [resources.sources]
+    [resources.sources.main]
+    url = "https://git.madhouse-project.org/iocaine/iocaine/releases/download/iocaine-3.6.0/iocaine-3.6.0.x86_64-linux.zst"
+    sha256 = "6cae2007f5c8a0084c0d2607a10e187a7d27f8971c6c62541f4a64fa6d6aee7e"
+    in_subdir = false
+    rename = "iocaine"
     [resources.sources.http]
     url = "https://github.com/ledgetech/lua-resty-http/archive/refs/tags/v0.18.0.tar.gz"
     sha256 = "d84e87bfea7bc1b91c52a27c9464d1412823ce748fd13d3885308f21166f946b"
@@ -53,5 +60,3 @@ ram.runtime = "50M"
 
     [resources.ports]
     main.default = 42069
-
-    [resources.apt] # Iocaine is installed from a separate repository
