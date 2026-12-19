@@ -4,7 +4,7 @@ packaging_format = 2
 
 id = "iocaine"
 name = "Iocaine"
-description.en = "A powerful, programmable defense system that tries to stay out of the way, to protect backend services and poison crawlers, without interfering with normal use of the services."
+description.en = "AI crawler posisoning"
 
 version = "3.6.0-1~ynh1"
 
